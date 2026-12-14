@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Manager - Product Inventory Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar Navigation">
+            <div class="sidebar-header">
+                <div class="brand-badge" aria-hidden="true">IM</div>
+                <div>
+                    <h1 class="brand-title">Inventory Manager</h1>
+                    <p class="brand-subtitle">Product Stock Control</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main Menu">
+                <a href="#dashboard-overview" class="nav-item active" data-section="dashboard">
+                    <span class="nav-label">Dashboard</span>
+                </a>
+                <a href="#products-section" class="nav-item" data-section="products">
+                    <span class="nav-label">Products</span>
+                </a>
+                <a href="#reports-section" class="nav-item" data-section="reports">
+                    <span class="nav-label">Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="/swagger-ui/index.html" target="_blank" rel="noopener noreferrer" class="swagger-link">
+                    Swagger API Docs
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-title-group">
+                    <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Toggle Navigation">
+                        &#9776;
+                    </button>
+                    <div>
+                        <h2 class="page-heading">Product Inventory Dashboard</h2>
+                        <p class="page-subheading">Manage stock levels, categories, and total inventory value</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="btn btn-secondary" id="refreshBtn">Refresh</button>
+                    <button type="button" class="btn btn-primary" id="openAddModalBtn">+ Add Product</button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <!-- Notification Area -->
+                <div id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite">
+                    <span id="alertMessage"></span>
+                    <button type="button" class="alert-close" id="closeAlertBtn" aria-label="Dismiss notification">&times;</button>
+                </div>
+
+                <!-- Summary Cards -->
+                <section id="dashboard-overview" class="summary-section" aria-label="Inventory Summary">
+                    <article class="summary-card">
+                        <span class="card-label">Total Products</span>
+                        <strong class="card-value" id="totalProductsCard">0</strong>
+                        <span class="card-note">Catalog items</span>
+                    </article>
+
+                    <article class="summary-card">
+                        <span class="card-label">Total Stock</span>
+                        <strong class="card-value" id="totalStockCard">0</strong>
+                        <span class="card-note">Units available</span>
+                    </article>
+
+                    <article class="summary-card warning-card">
+                        <span class="card-label">Low Stock Items</span>
+                        <strong class="card-value" id="lowStockCard">0</strong>
+                        <span class="card-note">Quantity &le; 5 units</span>
+                    </article>
+
+                    <article class="summary-card accent-card">
+                        <span class="card-label">Total Inventory Value</span>
+                        <strong class="card-value" id="totalValueCard">₹0.00</strong>
+                        <span class="card-note">Price &times; Quantity</span>
+                    </article>
+                </section>
+
+                <!-- Product Management Section -->
+                <section id="products-section" class="panel" aria-label="Product Management">
+                    <div class="panel-header">
+                        <div>
+                            <h3 class="panel-title">Product Management</h3>
+                            <p class="panel-subtitle">Search by ID or name, filter by category, and manage stock</p>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-group">
+                            <label for="searchInput" class="sr-only">Search products by ID or name</label>
+                            <input
+                                type="search"
+                                id="searchInput"
+                                class="form-input"
+                                placeholder="Search by Product ID or Name..."
+                                autocomplete="off">
+                            <button type="button" class="btn btn-secondary" id="searchBtn">Search</button>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="categoryFilter" class="sr-only">Filter by category</label>
+                            <select id="categoryFilter" class="form-select">
+                                <option value="">All Categories</option>
+                            </select>
+                            <button type="button" class="btn btn-light" id="clearFiltersBtn">Reset</button>
+                            <button type="button" class="btn btn-primary" id="tableAddProductBtn">+ Add Product</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="product-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody">
+                                <!-- Rows populated dynamically via REST API -->
+                            </tbody>
+                        </table>
+
+                        <div id="emptyState" class="empty-state hidden">
+                            No products match your current view.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports Summary Section -->
+                <section id="reports-section" class="panel reports-panel" aria-label="Inventory Reports">
+                    <div class="panel-header">
+                        <div>
+                            <h3 class="panel-title">Stock &amp; Valuation Snapshot</h3>
+                            <p class="panel-subtitle">Live summary calculated from backend inventory records</p>
+                        </div>
+                    </div>
+                    <div class="report-grid" id="reportSummaryContent">
+                        <div class="report-item">
+                            <span class="report-label">Stock Health</span>
+                            <strong class="report-value" id="reportStockHealth">--</strong>
+                        </div>
+                        <div class="report-item">
+                            <span class="report-label">Active Categories</span>
+                            <strong class="report-value" id="reportCategoryCount">0</strong>
+                        </div>
+                        <div class="report-item">
+                            <span class="report-label">Average Item Value</span>
+                            <strong class="report-value" id="reportAverageValue">₹0.00</strong>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add / Edit Product Modal -->
+    <div id="productModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Product</h3>
+                <button type="button" class="modal-close" id="closeProductModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+
+            <form id="productForm" novalidate>
+                <input type="hidden" id="productId">
+
+                <div id="formErrorBox" class="form-error hidden" role="alert"></div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="productName">Product Name <span class="required">*</span></label>
+                        <input type="text" id="productName" class="form-input" maxlength="120" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="productCategory">Category <span class="required">*</span></label>
+                        <input type="text" id="productCategory" class="form-input" maxlength="80" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="productPrice">Price <span class="required">*</span></label>
+                        <input type="number" id="productPrice" class="form-input" step="0.01" min="0.01" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="productQuantity">Quantity <span class="required">*</span></label>
+                        <input type="number" id="productQuantity" class="form-input" step="1" min="0" required>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="productDateAdded">Date Added</label>
+                        <input type="date" id="productDateAdded" class="form-input">
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="productDescription">Description</label>
+                        <textarea id="productDescription" class="form-textarea" rows="3" maxlength="500"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" id="cancelProductModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-header">
+                <h3 id="deleteModalTitle">Confirm Delete</h3>
+                <button type="button" class="modal-close" id="closeDeleteModalBtn" aria-label="Close confirmation">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteProductName">this product</strong>? This action cannot be undone.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Product</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js" defer></script>
+</body>
+</html>
