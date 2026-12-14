@@ -36,12 +36,8 @@ A Java-based web application for managing product inventory. Built using Spring 
 - Git (optional)
 
 ### 1. Clone the Repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/sundaramtiwari7/Product-Inventory-Management.git
 cd Product-Inventory-Management
-```
-
 ### 2. Create the Database
 
 Open MySQL Workbench and execute:
